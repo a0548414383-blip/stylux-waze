@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ניווט עם Waze | סטיילוקס</title>
+<style>
+  body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f4f6f8; color: #0b2a45; }
+  .box { max-width: 420px; margin: 48px auto; padding: 28px 20px; background: #fff; border-radius: 14px; border: 1px solid #e3e8ee; text-align: center; }
+  h1 { font-size: 20px; margin: 0 0 8px; }
+  p { font-size: 15px; color: #555; margin: 0 0 20px; line-height: 1.6; }
+  .addr { font-weight: bold; color: #0b2a45; }
+  a.btn { display: block; padding: 14px 16px; border-radius: 24px; font-size: 16px; font-weight: bold; text-decoration: none; margin: 10px 0; }
+  .waze { background: #33ccff; color: #fff; }
+  .web { background: #fff; color: #0099cc; border: 1px solid #33ccff; }
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>פותח את Waze…</h1>
+  <p>ניווט אל: <span class="addr" id="addr"></span></p>
+  <a class="btn waze" id="open">פתיחה באפליקציית Waze</a>
+  <a class="btn web" id="web">פתיחה באתר Waze</a>
+</div>
+<script>
+  // Accepts ?q=<address> or ?ll=<lat,lng>
+  var params = new URLSearchParams(location.search);
+  var q = params.get('q') || '';
+  var ll = params.get('ll') || '';
+  var query = ll ? 'll=' + encodeURIComponent(ll) : 'q=' + encodeURIComponent(q);
+  var webUrl = 'https://waze.com/ul?' + query + '&navigate=yes';
+
+  document.getElementById('addr').textContent = q || ll;
+  document.getElementById('web').href = webUrl;
+
+  var isAndroid = /android/i.test(navigator.userAgent);
+  // Android: an intent link opens the Waze app even from in-app browsers (Gmail),
+  // and falls back to the Waze website when the app is not installed.
+  var appUrl = isAndroid
+    ? 'intent://waze.com/ul?' + query + '&navigate=yes#Intent;scheme=https;package=com.waze;S.browser_fallback_url=' + encodeURIComponent(webUrl) + ';end'
+    : webUrl;
+  document.getElementById('open').href = appUrl;
+
+  if (q || ll) { location.href = appUrl; }
+</script>
+</body>
+</html>
